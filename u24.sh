@@ -25,7 +25,7 @@ vm.dirty_ratio = 10
 vm.overcommit_memory = 1
 EOF
 service procps force-reload
-cat >/etc/systemd/user.conf <<'EOF'
+cat > /etc/systemd/user.conf <<'EOF'
 DefaultLimitNOFILE=1048576
 EOF
 systemctl daemon-reload
@@ -76,46 +76,110 @@ info "使用中科大镜像源"
 # 获取系统架构信息
 ARCH=$(uname -m)
 if [ "$ARCH" == "x86_64" ] || [ "$ARCH" == "i686" ] || [ "$ARCH" == "i386" ]; then
-  cat >/etc/apt/sources.list <<'EOF'
+  cat > /etc/apt/sources.list.d/ubuntu.sources <<'EOF'
+Types: deb
+URIs: https://mirrors.ustc.edu.cn/ubuntu
+Suites: noble noble-updates noble-backports
+Components: main restricted universe multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
 # 默认注释了源码镜像以提高 apt update 速度，如有需要可自行取消注释
-deb https://mirrors.ustc.edu.cn/ubuntu/ noble main restricted universe multiverse
-# deb-src https://mirrors.ustc.edu.cn/ubuntu/ noble main restricted universe multiverse
-deb https://mirrors.ustc.edu.cn/ubuntu/ noble-updates main restricted universe multiverse
-# deb-src https://mirrors.ustc.edu.cn/ubuntu/ noble-updates main restricted universe multiverse
-deb https://mirrors.ustc.edu.cn/ubuntu/ noble-backports main restricted universe multiverse
-# deb-src https://mirrors.ustc.edu.cn/ubuntu/ noble-backports main restricted universe multiverse
+# Types: deb-src
+# URIs: https://mirrors.ustc.edu.cn/ubuntu
+# Suites: noble noble-updates noble-backports
+# Components: main restricted universe multiverse
+# Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 
 # 以下安全更新软件源包含了官方源与镜像站配置，如有需要可自行修改注释切换
-# deb https://mirrors.ustc.edu.cn/ubuntu/ noble-security main restricted universe multiverse
-# # deb-src https://mirrors.ustc.edu.cn/ubuntu/ noble-security main restricted universe multiverse
+Types: deb
+URIs: https://mirrors.ustc.edu.cn/ubuntu
+Suites: noble-security
+Components: main restricted universe multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 
-deb http://security.ubuntu.com/ubuntu/ noble-security main restricted universe multiverse
-# deb-src http://security.ubuntu.com/ubuntu/ noble-security main restricted universe multiverse
+# Types: deb-src
+# URIs: https://mirrors.ustc.edu.cn/ubuntu
+# Suites: noble-security
+# Components: main restricted universe multiverse
+# Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+# Types: deb
+# URIs: http://security.ubuntu.com/ubuntu/
+# Suites: noble-security
+# Components: main restricted universe multiverse
+# Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+# # Types: deb-src
+# # URIs: http://security.ubuntu.com/ubuntu/
+# # Suites: noble-security
+# # Components: main restricted universe multiverse
+# # Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 
 # 预发布软件源，不建议启用
-# deb https://mirrors.ustc.edu.cn/ubuntu/ noble-proposed main restricted universe multiverse
-# # deb-src https://mirrors.ustc.edu.cn/ubuntu/ noble-proposed main restricted universe multiverse
+# Types: deb
+# URIs: https://mirrors.ustc.edu.cn/ubuntu
+# Suites: noble-proposed
+# Components: main restricted universe multiverse
+# Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+# # Types: deb-src
+# # URIs: https://mirrors.ustc.edu.cn/ubuntu
+# # Suites: noble-proposed
+# # Components: main restricted universe multiverse
+# # Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 EOF
 elif [ "$ARCH" == "aarch64" ] || [ "$ARCH" == "arm64" ] || [ "$ARCH" == "armv7l" ]; then
-  cat >/etc/apt/sources.list <<'EOF'
+  cat > /etc/apt/sources.list.d/ubuntu.sources <<'EOF'
+Types: deb
+URIs: https://mirrors.ustc.edu.cn/ubuntu-ports
+Suites: noble noble-updates noble-backports
+Components: main restricted universe multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
 # 默认注释了源码镜像以提高 apt update 速度，如有需要可自行取消注释
-deb https://mirrors.cernet.edu.cn/ubuntu-ports/ noble main restricted universe multiverse
-# deb-src https://mirrors.cernet.edu.cn/ubuntu-ports/ noble main restricted universe multiverse
-deb https://mirrors.cernet.edu.cn/ubuntu-ports/ noble-updates main restricted universe multiverse
-# deb-src https://mirrors.cernet.edu.cn/ubuntu-ports/ noble-updates main restricted universe multiverse
-deb https://mirrors.cernet.edu.cn/ubuntu-ports/ noble-backports main restricted universe multiverse
-# deb-src https://mirrors.cernet.edu.cn/ubuntu-ports/ noble-backports main restricted universe multiverse
+# Types: deb-src
+# URIs: https://mirrors.ustc.edu.cn/ubuntu-ports
+# Suites: noble noble-updates noble-backports
+# Components: main restricted universe multiverse
+# Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 
 # 以下安全更新软件源包含了官方源与镜像站配置，如有需要可自行修改注释切换
-deb https://mirrors.cernet.edu.cn/ubuntu-ports/ noble-security main restricted universe multiverse
-# deb-src https://mirrors.cernet.edu.cn/ubuntu-ports/ noble-security main restricted universe multiverse
+Types: deb
+URIs: https://mirrors.ustc.edu.cn/ubuntu-ports
+Suites: noble-security
+Components: main restricted universe multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 
-# deb http://ports.ubuntu.com/ubuntu-ports/ noble-security main restricted universe multiverse
-# # deb-src http://ports.ubuntu.com/ubuntu-ports/ noble-security main restricted universe multiverse
+# Types: deb-src
+# URIs: https://mirrors.ustc.edu.cn/ubuntu-ports
+# Suites: noble-security
+# Components: main restricted universe multiverse
+# Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+# Types: deb
+# URIs: http://ports.ubuntu.com/ubuntu-ports/
+# Suites: noble-security
+# Components: main restricted universe multiverse
+# Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+# # Types: deb-src
+# # URIs: http://ports.ubuntu.com/ubuntu-ports/
+# # Suites: noble-security
+# # Components: main restricted universe multiverse
+# # Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 
 # 预发布软件源，不建议启用
-# deb https://mirrors.cernet.edu.cn/ubuntu-ports/ noble-proposed main restricted universe multiverse
-# # deb-src https://mirrors.cernet.edu.cn/ubuntu-ports/ noble-proposed main restricted universe multiverse
+# Types: deb
+# URIs: https://mirrors.ustc.edu.cn/ubuntu-ports
+# Suites: noble-proposed
+# Components: main restricted universe multiverse
+# Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+# # Types: deb-src
+# # URIs: https://mirrors.ustc.edu.cn/ubuntu-ports
+# # Suites: noble-proposed
+# # Components: main restricted universe multiverse
+# # Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 EOF
 else
   error "不支持的架构: $ARCH"
@@ -234,7 +298,7 @@ git clone https://mirror.nju.edu.cn/git/zsh-autocomplete.git "${ZSH_CUSTOM:-~/.o
 info "Done!"
 
 info "配置 .zshrc"
-cat >~/.zshrc <<'EOF'
+cat > ~/.zshrc <<'EOF'
 # 设置 Oh My Zsh 的安装路径
 export ZSH="$HOME/.oh-my-zsh"
 
