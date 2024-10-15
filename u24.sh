@@ -288,13 +288,13 @@ rm -rf ~/ohmyzsh
 info "Done!"
 
 info "安装oh-my-zsh插件: zsh-autosuggestions"
-git clone https://mirror.nju.edu.cn/git/zsh-autosuggestions.git "${ZSH_CUSTOM:-~/.oh-my-zsh/custom}"/plugins/zsh-autosuggestions
+git clone https://mirror.nju.edu.cn/git/zsh-autosuggestions.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
 
 info "安装oh-my-zsh插件: zsh-syntax-highlighting"
-git clone https://mirror.nju.edu.cn/git/zsh-syntax-highlighting.git "${ZSH_CUSTOM:-~/.oh-my-zsh/custom}"/plugins/zsh-syntax-highlighting
+git clone https://mirror.nju.edu.cn/git/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
 
 info "安装oh-my-zsh插件: zsh-autocomplete"
-git clone https://mirror.nju.edu.cn/git/zsh-autocomplete.git "${ZSH_CUSTOM:-~/.oh-my-zsh/custom}"/plugins/zsh-autocomplete
+git clone https://mirror.nju.edu.cn/git/zsh-autocomplete.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autocomplete
 info "Done!"
 
 info "配置 .zshrc"
