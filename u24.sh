@@ -340,5 +340,5 @@ history -c
 info "Done!"
 
 info "切换shell为zsh"
-chsh -s "$(which zsh)"
+chsh -s $(which zsh)
 info "Done!请重启后生效"
