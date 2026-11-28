@@ -91,7 +91,7 @@ collect_options() {
   printf '  3. 配置国内 NTP 对时: %s\n' "$(yn_label "${DO_CN_NTP}")" >&2
   printf '  4. 系统优化 (THP/sysctl/journald): %s\n' "$(yn_label "${DO_SYS_OPTIMIZE}")" >&2
   printf '  5. 安装并配置 Docker: %s\n' "$(yn_label "${DO_DOCKER}")" >&2
-  printf '  必选: 更新软件包并安装常用工具、设置 Asia/Shanghai 时区\n\n' >&2
+  printf '  必选: 更新软件包并安装常用工具、配置 Vim、设置 Asia/Shanghai 时区\n\n' >&2
 
   if ! ask_yn "确认开始执行？"; then
     die "已取消执行"
@@ -150,6 +150,21 @@ install_common_tools() {
   apt-get install -y --no-install-recommends \
     ca-certificates curl wget gnupg git vim tmux jq unzip \
     htop lsof bind9-dnsutils chrony
+}
+
+setup_vim() {
+  log "配置 Vim 全局默认选项..."
+  mkdir -p /etc/vim
+  cat >/etc/vim/vimrc.local <<'EOF'
+let g:skip_defaults_vim = 1
+set mouse=
+syntax on
+filetype plugin indent on
+set backspace=indent,eol,start
+set encoding=utf-8
+set fileencodings=utf-8,gb18030,gbk,latin1
+set incsearch hlsearch ignorecase smartcase
+EOF
 }
 
 setup_timezone() {
@@ -340,6 +355,7 @@ main() {
     setup_apt_mirror
   fi
   install_common_tools
+  setup_vim
   setup_timezone
   if [[ "${DO_CN_NTP}" -eq 1 ]]; then
     setup_ntp
