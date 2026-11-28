@@ -4,6 +4,14 @@ set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 export NEEDRESTART_MODE=a
 
+AUTO_YES=0
+DO_DISABLE_CLOUD_INIT=1
+DO_APT_MIRROR=1
+DO_CN_NTP=1
+DO_SYS_OPTIMIZE=1
+DO_DOCKER=1
+TTY_IN="/dev/stdin"
+
 log() {
   printf '\n[%s] %s\n' "$(date '+%F %T')" "$*"
 }
@@ -11,6 +19,83 @@ log() {
 die() {
   printf '[ERROR] %s\n' "$*" >&2
   exit 1
+}
+
+parse_args() {
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+    -y | --yes) AUTO_YES=1 ;;
+    -h | --help)
+      printf '用法: %s [-y|--yes]\n  -y, --yes  跳过交互，全部按默认值执行\n' "$0"
+      exit 0
+      ;;
+    *) die "未知参数: $1（使用 -h 查看帮助）" ;;
+    esac
+    shift
+  done
+}
+
+ask_yn() {
+  local prompt="$1" reply
+  while true; do
+    printf '%s [Y/n]: ' "${prompt}" >&2
+    read -r reply <"${TTY_IN}" || die "已取消执行"
+    case "${reply:-Y}" in
+    [Yy] | [Yy][Ee][Ss]) return 0 ;;
+    [Nn] | [Nn][Oo]) return 1 ;;
+    *) printf '请输入 y 或 n\n' >&2 ;;
+    esac
+  done
+}
+
+prompt_flag() {
+  local var_name="$1" prompt="$2"
+  if ask_yn "${prompt}"; then
+    printf -v "${var_name}" '1'
+  else
+    printf -v "${var_name}" '0'
+  fi
+}
+
+yn_label() {
+  if [[ "$1" -eq 1 ]]; then
+    printf '是'
+  else
+    printf '否'
+  fi
+}
+
+collect_options() {
+  if [[ "${AUTO_YES}" -eq 1 ]]; then
+    return 0
+  fi
+
+  if [[ ! -t 0 ]]; then
+    if { : </dev/tty; } 2>/dev/null; then
+      TTY_IN="/dev/tty"
+    else
+      die "当前为非交互终端，请使用 -y 参数按默认配置执行"
+    fi
+  fi
+
+  printf '\n请确认初始化选项（直接回车默认为 Y）：\n' >&2
+  prompt_flag DO_DISABLE_CLOUD_INIT "禁用 cloud-init？"
+  prompt_flag DO_APT_MIRROR "切换国内 APT 源 (USTC)？"
+  prompt_flag DO_CN_NTP "配置国内 NTP 对时？"
+  prompt_flag DO_SYS_OPTIMIZE "执行系统优化 (THP / sysctl / journald)？"
+  prompt_flag DO_DOCKER "安装并配置 Docker？"
+
+  printf '\n即将执行以下配置：\n' >&2
+  printf '  1. 禁用 cloud-init: %s\n' "$(yn_label "${DO_DISABLE_CLOUD_INIT}")" >&2
+  printf '  2. 切换国内 APT 源 (USTC): %s\n' "$(yn_label "${DO_APT_MIRROR}")" >&2
+  printf '  3. 配置国内 NTP 对时: %s\n' "$(yn_label "${DO_CN_NTP}")" >&2
+  printf '  4. 系统优化 (THP/sysctl/journald): %s\n' "$(yn_label "${DO_SYS_OPTIMIZE}")" >&2
+  printf '  5. 安装并配置 Docker: %s\n' "$(yn_label "${DO_DOCKER}")" >&2
+  printf '  必选: 更新软件包并安装常用工具、设置 Asia/Shanghai 时区\n\n' >&2
+
+  if ! ask_yn "确认开始执行？"; then
+    die "已取消执行"
+  fi
 }
 
 check_env() {
@@ -53,12 +138,11 @@ deb ${ubuntu_mirror} jammy-updates main restricted universe multiverse
 deb ${ubuntu_mirror} jammy-backports main restricted universe multiverse
 deb ${ubuntu_mirror} jammy-security main restricted universe multiverse
 EOF
-
-  apt-get update
 }
 
 install_common_tools() {
   log "更新系统软件包并安装常用工具..."
+  apt-get update
   apt-get upgrade -y \
     -o Dpkg::Options::="--force-confdef" \
     -o Dpkg::Options::="--force-confold"
@@ -67,9 +151,13 @@ install_common_tools() {
     htop lsof dnsutils
 }
 
-setup_time() {
-  log "配置 Asia/Shanghai 时区并启用国内 NTP 对时..."
+setup_timezone() {
+  log "配置 Asia/Shanghai 时区..."
   timedatectl set-timezone Asia/Shanghai
+}
+
+setup_ntp() {
+  log "启用国内 NTP 对时..."
   mkdir -p /etc/systemd/timesyncd.conf.d
   cat >/etc/systemd/timesyncd.conf.d/50-china.conf <<'EOF'
 [Time]
@@ -218,7 +306,7 @@ print_summary() {
   printf 'vm.overcommit_memory = %s\n' "$(sysctl -n vm.overcommit_memory)"
   printf 'net.core.rmem_max = %s\n' "$(sysctl -n net.core.rmem_max)"
   printf 'net.ipv4.tcp_congestion_control = %s\n' "$(sysctl -n net.ipv4.tcp_congestion_control)"
-  if [[ -n "${SUDO_USER:-}" && "${SUDO_USER}" != "root" ]]; then
+  if [[ "${DO_DOCKER}" -eq 1 && -n "${SUDO_USER:-}" && "${SUDO_USER}" != "root" ]]; then
     printf '\n提示: 已将 %s 加入 docker 组，请重新登录后免 sudo 使用 docker。\n' "${SUDO_USER}"
   fi
   if [[ -f /var/run/reboot-required ]]; then
@@ -227,16 +315,30 @@ print_summary() {
 }
 
 main() {
+  parse_args "$@"
   check_env
-  disable_cloud_init
-  setup_apt_mirror
+  collect_options
+
+  if [[ "${DO_DISABLE_CLOUD_INIT}" -eq 1 ]]; then
+    disable_cloud_init
+  fi
+  if [[ "${DO_APT_MIRROR}" -eq 1 ]]; then
+    setup_apt_mirror
+  fi
   install_common_tools
-  setup_time
-  disable_thp
-  optimize_sysctl
-  setup_journald
-  install_docker
-  configure_docker
+  setup_timezone
+  if [[ "${DO_CN_NTP}" -eq 1 ]]; then
+    setup_ntp
+  fi
+  if [[ "${DO_SYS_OPTIMIZE}" -eq 1 ]]; then
+    disable_thp
+    optimize_sysctl
+    setup_journald
+  fi
+  if [[ "${DO_DOCKER}" -eq 1 ]]; then
+    install_docker
+    configure_docker
+  fi
   print_summary
 }
 
