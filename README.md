@@ -14,13 +14,25 @@
 
 ### 使用方法
 
-通过 jsDelivr 下载并执行，以 Ubuntu 22.04 为例：
+在交互式终端中，按系统版本复制对应命令。
+
+**Ubuntu 22.04 LTS**
 
 ```bash
-curl -fsSLO https://fastly.jsdelivr.net/gh/catch6/scripts/u22.sh && sudo bash u22.sh
+curl -fsSL https://fastly.jsdelivr.net/gh/catch6/scripts/u22.sh | sudo bash
 ```
 
-Ubuntu 24.04 或 26.04 请将命令中的 `u22.sh` 替换为 `u24.sh` 或 `u26.sh`。
+**Ubuntu 24.04 LTS**
+
+```bash
+curl -fsSL https://fastly.jsdelivr.net/gh/catch6/scripts/u24.sh | sudo bash
+```
+
+**Ubuntu 26.04 LTS**
+
+```bash
+curl -fsSL https://fastly.jsdelivr.net/gh/catch6/scripts/u26.sh | sudo bash
+```
 
 默认逐项确认，直接回车表示启用；确认配置摘要后才开始执行。使用 `-y` 或 `--yes` 跳过确认并启用全部选项；使用 `-h` 或 `--help` 查看帮助。
 
